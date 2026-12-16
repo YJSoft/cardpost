@@ -23,7 +23,7 @@ class ContextParser
     {
         return preg_replace_callback($this->format, function ($matches) use ($replace) {
             $match = substr($matches[0], $this->prefixSize, $this->subfixSize);
-            return $replace[$match];
+            return (string)($replace[$match] ?? '');
         }, $message);
     }
 }

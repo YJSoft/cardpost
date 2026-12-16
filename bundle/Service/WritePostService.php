@@ -44,8 +44,8 @@ class WritePostService implements WritePostServiceInterface
     public function checkAbuseRequest(string $content)
     {
         if (
-            (time() - $_SESSION['last_content_time']) < 30
-            && $_SESSION['last_content_hash'] == md5($content)
+            (time() - ($_SESSION['last_content_time'] ?? 0)) < 30
+            && ($_SESSION['last_content_hash'] ?? null) === md5($content)
         ) {
             throw new \Exception('Abuse detected.');
         }
@@ -69,7 +69,7 @@ class WritePostService implements WritePostServiceInterface
             $postDTO->setUserID(
                 $this->encryptor->makeTrip(
                     $postDTO->getIp()
-                    . date('Y-m-d', time())
+                    . $this->dateTimeBuilder->getCurrentDateTime()->format('Y-m-d')
                     . $postDTO->getBbsUID()
                 )
             );
@@ -79,7 +79,7 @@ class WritePostService implements WritePostServiceInterface
             $postDTO->setName($this->makeName($postDTO->getName()));
             $postDTO->setContent($this->makeContent($postDTO->getContent(), $console));
             return $this->postDao->InsertPost($postDTO);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             throw $e;
         }
     }
@@ -91,10 +91,14 @@ class WritePostService implements WritePostServiceInterface
      */
     private function makeName($name)
     {
-        $name = ($name == '') ? $this->defaultName : $name;
+        $name = trim((string)$name);
+        $name = ($name === '') ? $this->defaultName : $name;
         if (preg_match("/([^\#]*)\#(.+)/", $name, $match)) {
-            $match[1] = ($match[1] == '') ? $this->defaultName : $match[1];
-            $name = $match[1] . "<b>◆" . $this->encryptor->makeTrip($match[2]) . "</b>";
+            $match[1] = ($match[1] === '') ? $this->defaultName : $match[1];
+            $name = htmlspecialchars($match[1], ENT_QUOTES)
+                . "<b>◆" . htmlspecialchars($this->encryptor->makeTrip($match[2]), ENT_QUOTES) . "</b>";
+        } else {
+            $name = htmlspecialchars($name, ENT_QUOTES);
         }
         if (mb_strlen($name, 'utf-8') > 60) {
             throw new \Exception('Name is too long.');
@@ -134,7 +138,7 @@ class WritePostService implements WritePostServiceInterface
     {
         try {
             return $this->denyDAO->checkDeny($cardUID, $userID);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             throw $e;
         }
     }

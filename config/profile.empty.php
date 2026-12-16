@@ -1,5 +1,9 @@
 <?php
 return [
+    // Site
+    'site.name' => 'Cardpost',
+    'site.default.bbs' => 'main',
+
     // Logger
     'log.common.handler' => \DI\get(\Monolog\Handler\StreamHandler::class),
     'log.common.path' => __DIR__ . '/../logs/common.log',
@@ -15,7 +19,10 @@ return [
     'database.mysql.dbname' => '',
     'database.mysql.user' => '',
     'database.mysql.password' => '',
-    'database.mysql.option' => [\PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES utf8'],
+    'database.mysql.option' => [
+        \Pdo\Mysql::ATTR_INIT_COMMAND => "SET NAMES utf8mb4, time_zone = '+00:00'",
+        \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
+    ],
     \Tunacan\Database\DataSource::class => \DI\factory(function (\Psr\Container\ContainerInterface $c) {
         return new \Tunacan\Database\DataSource(
             $c->get('database.mysql.type'),
@@ -54,5 +61,6 @@ return [
     \Tunacan\Bundle\Service\WritePostServiceInterface::class => \DI\get(\Tunacan\Bundle\Service\WritePostService::class),
     \Tunacan\Bundle\Service\FileUploadServiceInterface::class => \DI\get(\Tunacan\Bundle\Service\FileUploadService::class),
     \Tunacan\Bundle\Service\ManagementServiceInterface::class => \DI\get(\Tunacan\Bundle\Service\ManagementService::class),
+    \Tunacan\Bundle\Service\UIComponentServiceInterface::class => \DI\get(\Tunacan\Bundle\Service\UIComponentService::class),
 ];
 

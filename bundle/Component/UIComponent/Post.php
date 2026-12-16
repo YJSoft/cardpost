@@ -62,19 +62,19 @@ class Post extends AbstractComponent
 
     private function getImageWithTag()
     {
-        $imageEncodedSrc = $this->imageDomain."/".rawurlencode($this->postDTO->getImage());
-        $imageSrc = $this->imageDomain."/".$this->postDTO->getImage();
-        $noImageSrc = $this->imageDomain."/no-image.png";
-        if ($this->postDTO->getImage()) {
-            if ((@getimagesize($imageSrc) !== false)) {
-                return "<a href='{$imageSrc}'><img class='thumbnail' src='{$imageSrc}'/></a>";
-            } elseif ((@getimagesize($imageEncodedSrc) !== false)) {
-                return "<a href='{$imageEncodedSrc}'><img class='thumbnail' src='{$imageEncodedSrc}'/></a>";
-            } else {
-                return "<img class='thumbnail' src='{$noImageSrc}'/>";
-            }
-        } else {
+        $image = (string)$this->postDTO->getImage();
+        if ($image === '') {
             return '';
         }
+        // Only files stored by DiscStorage are rendered (no remote probing).
+        if (preg_match('#^image/\d+/[A-Za-z0-9._-]+$#', $image)
+            && is_file(\Tunacan\Bundle\Component\DiscStorage::root() . '/' . $image)
+        ) {
+            $src = rtrim($this->imageDomain, '/') . '/'
+                . implode('/', array_map('rawurlencode', explode('/', $image)));
+            $src = htmlspecialchars($src, ENT_QUOTES);
+            return "<a href='{$src}'><img class='thumbnail' src='{$src}' loading='lazy' alt=''/></a>";
+        }
+        return "<span class='thumbnail missing'>[이미지 없음]</span>";
     }
 }

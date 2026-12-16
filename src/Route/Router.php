@@ -24,7 +24,7 @@ class Router implements RouterInterface
     {
         try {
             return $this->findRoute($request);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             throw $e;
         }
     }
@@ -42,6 +42,6 @@ class Router implements RouterInterface
                 return $route;
             }
         }
-        throw new \Exception('Route not found.');
+        throw new RouteNotFoundException('Route not found.');
     }
 }

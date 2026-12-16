@@ -1,6 +1,8 @@
 <?php
 namespace Tunacan\Bundle\DataObject;
 
+use DI\Attribute\Inject;
+
 use Tunacan\Database\DataSourceInterface;
 use Tunacan\Bundle\Component\Content;
 use Tunacan\Util\LoaderInterface;
@@ -8,11 +10,8 @@ use Tunacan\Util\LoaderInterface;
 class PostDAO
 {
     private $dataSource;
-    /**
-     * @Inject("database.query.loader")
-     * @var LoaderInterface
-     */
-    private $queryLoader;
+    #[Inject('database.query.loader')]
+    private LoaderInterface $queryLoader;
 
     public function __construct(DataSourceInterface $dataSource)
     {
@@ -104,7 +103,7 @@ class PostDAO
             $fetch = $stmt->fetch(\PDO::FETCH_ASSOC);
             return $this->parseToDTO($fetch);
         }
-        return null;
+        throw new \Exception("Post(order: {$postOrder}) not found.");
     }
 
     /**
@@ -135,7 +134,7 @@ class PostDAO
                 throw new \PDOException($error);
             }
             $postUID = $connection->lastInsertId();
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             throw $e;
         } finally {
             $connection = null;

@@ -30,7 +30,7 @@ class CardService implements CardServiceInterface
     {
         try {
             return $this->cardDao->getCardByCardUID($cardUID);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             throw $e;
         }
     }
@@ -49,7 +49,7 @@ class CardService implements CardServiceInterface
     {
         try {
             return $this->cardDao->getCardSize($cardUID);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             throw $e;
         }
     }

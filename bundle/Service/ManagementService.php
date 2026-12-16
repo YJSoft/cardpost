@@ -40,16 +40,19 @@ class ManagementService implements ManagementServiceInterface
     public function apply(int $cardUID, string $data)
     {
         try {
-            $dataSplit = explode(PHP_EOL, $data);
+            $dataSplit = preg_split('/\r\n|\r|\n/', $data);
             if ($this->checkPassword($cardUID, $dataSplit[0])) {
                 for ($i = 1; $i < sizeof($dataSplit); $i++) {
+                    if (trim($dataSplit[$i]) === '') {
+                        continue;
+                    }
                     $cmd = $this->checkCommand($cardUID, $dataSplit[$i]);
                     $cmd->execute();
                 }
             } else {
                 throw new \Exception('Password not match.');
             }
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             throw $e;
         }
     }
@@ -65,7 +68,7 @@ class ManagementService implements ManagementServiceInterface
         try {
             $card = $this->cardDAO->getCardByCardUID($cardUID);
             return ($card->getPassword() === hash('sha256', trim($password)));
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             throw $e;
         }
     }
@@ -80,16 +83,16 @@ class ManagementService implements ManagementServiceInterface
     {
         try {
             $cmdSplit = explode('.', $cmdString);
-            switch ($cmdSplit[0]) {
+            switch (trim($cmdSplit[0])) {
                 case 'hide':
-                    $post = $this->postDAO->getPostByPostOrder($cardUID, $cmdSplit[1]);
+                    $post = $this->postDAO->getPostByPostOrder($cardUID, (int)trim($cmdSplit[1] ?? ''));
                     $cmd = new HideCommand($this->postDAO, $post->getPostUID());
                     break;
                 case 'deny':
                     $cmd = new DenyCommand(
                         $this->denyDAO,
                         $cardUID,
-                        trim($cmdSplit[1]),
+                        trim($cmdSplit[1] ?? ''),
                         $this->dateTimeBuilder->getCurrentUtcDateTime()
                     );
                     break;
@@ -97,7 +100,7 @@ class ManagementService implements ManagementServiceInterface
                     throw new \Exception('Command not found.');
             }
             return $cmd;
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             throw $e;
         }
     }

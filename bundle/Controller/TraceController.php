@@ -1,6 +1,8 @@
 <?php
 namespace Tunacan\Bundle\Controller;
 
+use DI\Attribute\Inject;
+
 use Tunacan\Bundle\Service\UIComponentServiceInterface;
 use Tunacan\MVC\BaseController;
 use Tunacan\Bundle\Service\CardServiceInterface;
@@ -10,30 +12,21 @@ use Tunacan\Bundle\DataObject\CardDTO;
 
 class TraceController extends BaseController
 {
-    /**
-     * @Inject
-     * @var CardServiceInterface
-     */
-    private $cardService;
-    /**
-     * @Inject
-     * @var PostServiceInterface
-     */
-    private $postService;
-    /**
-     * @Inject
-     * @var UIComponentServiceInterface
-     */
-    private $uiService;
+    #[Inject]
+    private CardServiceInterface $cardService;
+    #[Inject]
+    private PostServiceInterface $postService;
+    #[Inject]
+    private UIComponentServiceInterface $uiService;
 
     public function run(): string
     {
         try {
             $this->response->addAttribute('card_section', $this->getCardSection());
             return 'trace';
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             $this->response->addHeader('HTTP/1.1 500 Internal Server Error');
-            $this->response->addAttribute('error_title', $e->getMessage());
+            $this->response->addAttribute('error_title', htmlspecialchars($e->getMessage(), ENT_QUOTES));
             return 'error';
         }
     }
@@ -53,7 +46,7 @@ class TraceController extends BaseController
             ));
             $card = $this->uiService->drawCard($cardDTO, 0, $postForm, $postList);
             return $card;
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             throw $e;
         }
     }
@@ -86,7 +79,7 @@ class TraceController extends BaseController
                 $postLimitStart,
                 $postLimitEnd
             );
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             throw $e;
         }
     }

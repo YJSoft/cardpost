@@ -81,18 +81,21 @@ class DataSource implements DataSourceInterface
 
     public static function commit()
     {
-        static::$transactionInstance->commit();
+        static::$transactionInstance?->commit();
         static::clear();
     }
 
     public static function rollBack()
     {
-        static::$transactionInstance->rollBack();
+        if (static::$transactionInstance?->inTransaction()) {
+            static::$transactionInstance->rollBack();
+        }
         static::clear();
     }
 
     public static function clear()
     {
         static::$transactionInstance = null;
+        static::$isTransaction = false;
     }
 }

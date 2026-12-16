@@ -12,7 +12,7 @@ abstract class AbstractLoader implements LoaderInterface
      */
     protected $reader;
 
-    public function __construct(ReaderInterface $reader, ParserInterface $parser = null)
+    public function __construct(ReaderInterface $reader, ?ParserInterface $parser = null)
     {
         $this->parser = $parser;
         $this->reader = $reader;

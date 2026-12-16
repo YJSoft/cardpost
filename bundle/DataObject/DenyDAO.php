@@ -1,17 +1,16 @@
 <?php
 namespace Tunacan\Bundle\DataObject;
 
+use DI\Attribute\Inject;
+
 use Tunacan\Database\DataSourceInterface;
 use Tunacan\Util\LoaderInterface;
 
 class DenyDAO
 {
     private $dataSource;
-    /**
-     * @Inject("database.query.loader")
-     * @var LoaderInterface
-     */
-    private $queryLoader;
+    #[Inject('database.query.loader')]
+    private LoaderInterface $queryLoader;
 
     public function __construct(DataSourceInterface $dataSource)
     {
@@ -40,7 +39,7 @@ class DenyDAO
                 throw new \PDOException($error);
             }
             $denyUID = $connection->lastInsertId();
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             throw $e;
         } finally {
             $connection = null;
@@ -74,7 +73,7 @@ class DenyDAO
             } else {
                 return false;
             }
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             $connection = null;
             throw $e;
         }

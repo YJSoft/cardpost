@@ -12,6 +12,7 @@ use Tunacan\Bundle\DataObject\PostDTO;
 use Tunacan\Bundle\Util\DateTimeBuilder;
 use Tunacan\Util\ContextParser;
 use Tunacan\Util\LoaderInterface;
+use DI\Attribute\Inject;
 
 class UIComponentService implements UIComponentServiceInterface
 {
@@ -24,16 +25,8 @@ class UIComponentService implements UIComponentServiceInterface
     /** @var DateTimeBuilder */
     private $dateTimeBuilder;
 
-    /**
-     * UIComponentService constructor.
-     * @Inject({"loader" = "view.template.loader"})
-     * @param LoaderInterface $loader
-     * @param ContextParser $contextParser
-     * @param ConfigDAO $configDAO
-     * @param DateTimeBuilder $dateTimeBuilder
-     */
     public function __construct(
-        LoaderInterface $loader,
+        #[Inject('view.template.loader')] LoaderInterface $loader,
         ContextParser $contextParser,
         ConfigDAO $configDAO,
         DateTimeBuilder $dateTimeBuilder
@@ -108,7 +101,7 @@ class UIComponentService implements UIComponentServiceInterface
             $card->setPostList($postList);
             $card->setCardDTO($cardDTO);
             return $card;
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             throw $e;
         }
     }

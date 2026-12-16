@@ -1,11 +1,11 @@
 <?php
 return [
-    \Psr\Container\ContainerInterface::class => \DI\factory(function ($c) {
-        return $c;
-    }),
+    // Site defaults (override in profile.php)
+    'site.name' => 'Cardpost',
+    'site.default.bbs' => 'main',
 
     'log.framework.handler' => \DI\get(\Monolog\Handler\StreamHandler::class),
-    'log.framework.path' => '/var/log/tunacan/framework.log',
+    'log.framework.path' => __DIR__ . '/../logs/framework.log',
     'log.framework.name' => 'Framework',
     \Tunacan\Bundle\Util\FrameworkLoggerInterface::class => \DI\create(\Monolog\Logger::class)->constructor(\DI\get('log.framework.name'))->method('pushHandler',
         \DI\get('log.framework.handler')),
@@ -36,7 +36,7 @@ return [
         ->method('setDirectory', \DI\get('view.page.path'))
         ->method('setExtension', 'html'),
 
-    'server.remote.addr' => $_SERVER['REMOTE_ADDR'],
+    'server.remote.addr' => $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1',
     'server.timezone' => 'Asia/Seoul',
 
     \Monolog\Handler\StreamHandler::class => \DI\create()->constructor(\DI\get('log.common.path')),

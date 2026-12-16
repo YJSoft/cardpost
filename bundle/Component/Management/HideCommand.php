@@ -23,7 +23,7 @@ class HideCommand implements CommandInterface
     {
         try {
             $this->postDAO->updatePostStatus($this->postUID, 2);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             throw $e;
         }
     }

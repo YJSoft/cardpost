@@ -1,6 +1,8 @@
 <?php
 namespace Tunacan\Bundle\DataObject;
 
+use DI\Attribute\Inject;
+
 use Tunacan\Database\DataSourceInterface;
 use Tunacan\Util\LoaderInterface;
 
@@ -8,11 +10,8 @@ class ConfigDAO
 {
     /** @var DataSourceInterface */
     private $dataSource;
-    /**
-     * @Inject("database.query.loader")
-     * @var LoaderInterface
-     */
-    private $queryLoader;
+    #[Inject('database.query.loader')]
+    private LoaderInterface $queryLoader;
 
     public function __construct(DataSourceInterface $dataSource)
     {

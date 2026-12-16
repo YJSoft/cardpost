@@ -104,7 +104,7 @@ class PostDTO
         return $this->image;
     }
 
-    public function setImage(string $image = null)
+    public function setImage(?string $image = null)
     {
         $this->image = $image;
     }

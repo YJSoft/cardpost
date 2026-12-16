@@ -28,7 +28,7 @@ class Dispatcher implements RequestHandlerInterface
         ContainerInterface $container,
         RouterInterface $router,
         PageResolver $resolver,
-        LoggerInterface $logger = null
+        ?LoggerInterface $logger = null
     ) {
         $this->container = $container;
         $this->router = $router;
@@ -40,8 +40,13 @@ class Dispatcher implements RequestHandlerInterface
     {
         $route = $this->router->getRoute($request);
         if ($route->isRedirect()) {
-            header("Location: {$route->getRedirect()}");
-            exit;
+            $redirect = str_replace(
+                '{site.default.bbs}',
+                rawurlencode((string)$this->container->get('site.default.bbs')),
+                $route->getRedirect()
+            );
+            header("Location: {$redirect}", true, 302);
+            return;
         } else {
             if ($route->hasInterceptor()) {
                 $interceptor = $route->getInterceptor($this->container);

@@ -32,7 +32,7 @@ class DenyCommand implements CommandInterface
             $denyDTO->setCreateDate($this->createDate);
             $denyDTO->setStatus(1);
             $this->denyDAO->insertDeny($denyDTO);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             throw $e;
         }
     }

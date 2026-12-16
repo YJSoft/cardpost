@@ -20,22 +20,22 @@ class Request
 
     public function getServerInfo(string $key)
     {
-        return $this->server[$key];
+        return $this->server[$key] ?? null;
     }
 
     public function getPostParam(string $key)
     {
-        return $this->postParamList[$key];
+        return $this->postParamList[$key] ?? '';
     }
 
     public function getQueryParam(string $key)
     {
-        return $this->queryParamList[$key];
+        return $this->queryParamList[$key] ?? null;
     }
 
     public function getFile(string $key)
     {
-        return $this->fileList[$key];
+        return $this->fileList[$key] ?? null;
     }
 
     public function addUriArgumentsList(array $uriArguments)
@@ -50,6 +50,6 @@ class Request
 
     public function getUriArguments(string $key): ?string
     {
-        return $this->uriArguments[$key];
+        return $this->uriArguments[$key] ?? null;
     }
 }

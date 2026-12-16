@@ -1,6 +1,8 @@
 <?php
 namespace Tunacan\Bundle\DataObject;
 
+use DI\Attribute\Inject;
+
 use Tunacan\Database\DataSourceInterface;
 use Tunacan\Util\LoaderInterface;
 
@@ -10,11 +12,8 @@ class CardDAO
      * @var DataSourceInterface
      */
     private $dataSource;
-    /**
-     * @Inject("database.query.loader")
-     * @var LoaderInterface
-     */
-    private $queryLoader;
+    #[Inject('database.query.loader')]
+    private LoaderInterface $queryLoader;
 
     public function __construct(DataSourceInterface $dataSource)
     {
@@ -81,7 +80,7 @@ class CardDAO
             $stmt = $connection->prepare($this->queryLoader->load('getCardSize'));
             $stmt->bindValue(':card_uid', $cardUID, \PDO::PARAM_INT);
             $stmt->execute();
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             throw $e;
         }
         $connection = null;
@@ -119,7 +118,7 @@ class CardDAO
             $cardDTO->setStatus($fetch['status']);
             return $cardDTO;
         }
-        return null;
+        throw new \Exception("Card(UID: {$cardUID}) not found.");
     }
 
     /**
@@ -148,7 +147,7 @@ class CardDAO
                 throw new \PDOException($error);
             }
             $cardUID = $connection->lastInsertId();
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             throw $e;
         } finally {
             $connection = null;

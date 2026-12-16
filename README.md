@@ -2,15 +2,18 @@
 Cardpost BBS for [Tunaground](http://tunaground.net).  
 
 ## Requirements
-* PHP 7.1+
+* PHP 8.4+ (pdo_mysql, mbstring, fileinfo, gd)
+* MySQL 8 / MariaDB 10.6+
 
 ## Quick start  
 <pre><code>git clone https://github.com/tunarider/cardpost.git
 cd cardpost
-composer install
-cd js
-npm install
-npm run build</code></pre>  
+composer install --no-dev
+mysql cardpost < asset/schema/cardpost.sql
+cp config/profile.empty.php config/profile.php   # DB credentials, site.name, site.default.bbs</code></pre>
+
+The front-end script (`public/js/cardpost.js`) is plain JavaScript; no Node.js build step is needed.
+`public/image/` and `logs/` must be writable by the PHP user.  
 
 ### Apache HTTPD  
 <pre><code>DocumentRoot "/var/www/html/cardpost/public/"

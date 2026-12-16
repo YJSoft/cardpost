@@ -1,6 +1,8 @@
 <?php
 namespace Tunacan\Bundle\Controller;
 
+use DI\Attribute\Inject;
+
 use Tunacan\Bundle\Component\UIComponent\CardListNode;
 use Tunacan\Bundle\Service\UIComponentServiceInterface;
 use Tunacan\MVC\BaseController;
@@ -10,34 +12,30 @@ use Tunacan\Bundle\DataObject\CardDTO;
 
 class IndexController extends BaseController
 {
-    /**
-     * @Inject
-     * @var CardServiceInterface
-     */
-    private $cardService;
-    /**
-     * @Inject
-     * @var PostServiceInterface
-     */
-    private $postService;
-    /**
-     * @Inject
-     * @var UIComponentServiceInterface
-     */
-    private $uiService;
+    #[Inject]
+    private CardServiceInterface $cardService;
+    #[Inject]
+    private PostServiceInterface $postService;
+    #[Inject]
+    private UIComponentServiceInterface $uiService;
 
     public function run(): string
     {
         try {
+            if (!preg_match('/^[A-Za-z0-9_]{1,10}$/', (string)$this->request->getUriArguments('bbsUID'))) {
+                $this->response->addHeader('HTTP/1.1 404 Not Found');
+                $this->response->addAttribute('error_title', 'Board not found.');
+                return 'error';
+            }
             $cardDTOList = $this->cardService->getCardListByBbsUID($this->request->getUriArguments('bbsUID'));
             $this->response->addAttribute('bbs_uid', $this->request->getUriArguments('bbsUID'));
             $this->response->addAttribute('card_list', $this->getCardList($cardDTOList));
             $this->response->addAttribute('card_group', $this->getCardGroup($cardDTOList));
             $this->response->addAttribute('card_form', $this->getCardForm());
             return 'index';
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             $this->response->addHeader('HTTP/1.1 500 Internal Server Error');
-            $this->response->addAttribute('error_title', $e->getMessage());
+            $this->response->addAttribute('error_title', htmlspecialchars($e->getMessage(), ENT_QUOTES));
             return 'error';
         }
     }

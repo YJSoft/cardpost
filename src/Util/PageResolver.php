@@ -1,28 +1,30 @@
 <?php
 namespace Tunacan\Util;
 
+use DI\Attribute\Inject;
 use Tunacan\Http\Response;
 
 class PageResolver
 {
-    /** @var LoaderInterface $loader */
-    private $loader;
-    /** @var ContextParser $parser */
-    private $parser;
+    private LoaderInterface $loader;
+    private ContextParser $parser;
+    private string $siteName;
 
-    /**
-     * @Inject({"loader" = "view.page.loader"})
-     * @param LoaderInterface $loader
-     * @param ContextParser $parser
-     */
-    public function __construct(LoaderInterface $loader, ContextParser $parser)
-    {
+    public function __construct(
+        #[Inject('view.page.loader')] LoaderInterface $loader,
+        ContextParser $parser,
+        #[Inject('site.name')] string $siteName
+    ) {
         $this->loader = $loader;
         $this->parser = $parser;
+        $this->siteName = $siteName;
     }
 
     public function resolve(string $page, Response $response)
     {
-        return $this->parser->parse($this->loader->load($page), $response->getAttributeList());
+        return $this->parser->parse(
+            $this->loader->load($page),
+            ['site_name' => htmlspecialchars($this->siteName, ENT_QUOTES)] + $response->getAttributeList()
+        );
     }
 }

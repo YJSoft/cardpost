@@ -43,7 +43,7 @@ class Route implements RouteInterface
     /**
      * @param string $controller
      */
-    public function setController(string $controller = null): void
+    public function setController(?string $controller = null): void
     {
         $this->controller = $controller;
     }
@@ -59,7 +59,7 @@ class Route implements RouteInterface
     /**
      * @param string $method
      */
-    public function setMethod(string $method = null): void
+    public function setMethod(?string $method = null): void
     {
         $this->method = $method;
     }
@@ -75,7 +75,7 @@ class Route implements RouteInterface
     /**
      * @param array $options
      */
-    public function setOptions(array $options = null): void
+    public function setOptions(?array $options = null): void
     {
         $this->options = $options;
     }
@@ -91,7 +91,7 @@ class Route implements RouteInterface
     /**
      * @param array $arguments
      */
-    public function setArguments(array $arguments = null): void
+    public function setArguments(?array $arguments = null): void
     {
         $this->arguments = $arguments;
     }
@@ -135,7 +135,7 @@ class Route implements RouteInterface
 
     public function match(Request $request)
     {
-        $requestURI = $request->getServerInfo('REQUEST_URI');
+        $requestURI = explode('?', (string)$request->getServerInfo('REQUEST_URI'))[0];
         $requestURIList = explode(
             '/',
             preg_replace('/[\/]+/', '/', $requestURI)
@@ -149,7 +149,7 @@ class Route implements RouteInterface
                 if (strpos($matches[0][$i], ':') === false) {
                     continue;
                 } else {
-                    $this->arguments[$matches[1][$i]] = $requestURIList[$i];
+                    $this->arguments[$matches[1][$i]] = $requestURIList[$i] ?? null;
                 }
             }
             return true;

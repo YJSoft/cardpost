@@ -1,6 +1,8 @@
 <?php
 namespace Tunacan\Bundle\Controller;
 
+use DI\Attribute\Inject;
+
 use Tunacan\Bundle\Component\Console;
 use Tunacan\Bundle\Component\Content;
 use Tunacan\Bundle\DataObject\CardDTO;
@@ -16,36 +18,18 @@ use Tunacan\MVC\BaseController;
 
 class WriteController extends BaseController
 {
-    /**
-     * @Inject
-     * @var CardServiceInterface
-     */
-    private $cardService;
-    /**
-     * @Inject
-     * @var FileUploadServiceInterface
-     */
-    private $fileUploadService;
-    /**
-     * @Inject
-     * @var WritePostServiceInterface
-     */
-    private $writePostService;
-    /**
-     * @Inject
-     * @var WriteCardServiceInterface
-     */
-    private $writeCardService;
-    /**
-     * @Inject
-     * @var PostServiceInterface
-     */
-    private $postService;
-    /**
-     * @Inject
-     * @var ManagementServiceInterface
-     */
-    private $mgmtService;
+    #[Inject]
+    private CardServiceInterface $cardService;
+    #[Inject]
+    private FileUploadServiceInterface $fileUploadService;
+    #[Inject]
+    private WritePostServiceInterface $writePostService;
+    #[Inject]
+    private WriteCardServiceInterface $writeCardService;
+    #[Inject]
+    private PostServiceInterface $postService;
+    #[Inject]
+    private ManagementServiceInterface $mgmtService;
 
     public function run(): string
     {
@@ -63,10 +47,11 @@ class WriteController extends BaseController
     public function writeCard()
     {
         try {
+            $bbsUID = $this->validBbsUID($this->request->getPostParam('bbs_uid'));
             $this->writePostService->checkAbuseRequest($this->request->getPostParam('content'));
             DataSource::beginTransaction();
             $cardDTO = new CardDTO();
-            $cardDTO->setBbsUID($this->request->getPostParam('bbs_uid'));
+            $cardDTO->setBbsUID($bbsUID);
             $cardDTO->setTitle($this->request->getPostParam('title'));
             $cardDTO->setPassword($this->request->getPostParam('password'));
             $cardUID = $this->writeCardService->writeCard($cardDTO);
@@ -76,12 +61,12 @@ class WriteController extends BaseController
             $postDTO->setOrder(0);
             $postDTO->setCardUID($cardUID);
             $postDTO->setCreateDate($createdCardDTO->getOpenDate());
-            $postDTO->setBbsUID($this->request->getPostParam('bbs_uid'));
+            $postDTO->setBbsUID($bbsUID);
             $postDTO->setName($this->request->getPostParam('name'));
-            $postDTO->setContent(new Content($this->request->getPostParam('content')));
-            $postDTO->setImage($this->request->getPostParam('image'));
+            $postDTO->setContent(new Content(htmlspecialchars($this->request->getPostParam('content'))));
+            $postDTO->setImage(null);
             $postDTO->setIp($this->request->getServerInfo('REMOTE_ADDR'));
-            if ($this->request->getFile('image')['size'] > 0) {
+            if ($this->hasUpload()) {
                 $imageName = $this->fileUploadService->putImage(
                     $this->request->getFile('image'),
                     $cardUID,
@@ -92,13 +77,13 @@ class WriteController extends BaseController
             $this->writePostService->writePost($postDTO, new Console($this->request->getPostParam('console')));
             DataSource::commit();
             DataSource::clear();
-            $this->response->addHeader("Refresh:2; url={$this->request->getServerInfo('HTTP_REFERER')}");
+            $this->response->addHeader('Refresh:2; url=' . $this->backUrl("/index/{$bbsUID}"));
             return 'write';
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             DataSource::rollBack();
             DataSource::clear();
             $this->response->addHeader('HTTP/1.1 500 Internal Server Error');
-            $this->response->addAttribute('error_title', $e->getMessage());
+            $this->response->addAttribute('error_title', htmlspecialchars($e->getMessage(), ENT_QUOTES));
             return 'error';
         }
     }
@@ -119,17 +104,17 @@ class WriteController extends BaseController
                     $this->postService->getLastPostOrder($this->request->getPostParam('card_uid')) + 1
                 );
                 $postDTO->setCardUID($this->request->getPostParam('card_uid'));
-                $postDTO->setBbsUID($this->request->getPostParam('bbs_uid'));
+                $postDTO->setBbsUID($this->validBbsUID($this->request->getPostParam('bbs_uid')));
                 $postDTO->setName($this->request->getPostParam('name'));
                 $postDTO->setContent(new Content(htmlspecialchars($this->request->getPostParam('content'))));
-                $postDTO->setImage($this->request->getPostParam('image'));
+                $postDTO->setImage(null);
                 $postDTO->setIp($this->request->getServerInfo('REMOTE_ADDR'));
                 $image = $this->request->getFile('image');
-                if ($image['name'] != '') {
-                    if ($image['error'] == 1) {
-                        throw new \Exception('File lager than PHP configuration.');
+                if (is_array($image) && ($image['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                    if (in_array($image['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+                        throw new \Exception('File larger than PHP configuration.');
                     }
-                    if ($image['size'] > 0) {
+                    if ($this->hasUpload()) {
                         $imageName = $this->fileUploadService->putImage(
                             $this->request->getFile('image'),
                             $this->request->getPostParam('card_uid'),
@@ -140,15 +125,45 @@ class WriteController extends BaseController
                 }
                 $this->writePostService->writePost($postDTO, $console);
             }
-            $redirect_url = (!$console->hasRelayConsole())
-                ? $this->request->getServerInfo('HTTP_REFERER')
-                : $this->request->getServerInfo('HTTP_REFERER') . '#input_box';
+            $back = $this->backUrl('/');
+            $redirect_url = (!$console->hasRelayConsole()) ? $back : strtok($back, '#') . '#input_box';
             $this->response->addHeader("Refresh:2; url={$redirect_url}");
             return 'write';
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             $this->response->addHeader('HTTP/1.1 500 Internal Server Error');
-            $this->response->addAttribute('error_title', $e->getMessage());
+            $this->response->addAttribute('error_title', htmlspecialchars($e->getMessage(), ENT_QUOTES));
             return 'error';
         }
+    }
+
+    /**
+     * @throws \Exception
+     */
+    private function validBbsUID($bbsUID): string
+    {
+        if (!is_string($bbsUID) || !preg_match('/^[A-Za-z0-9_]{1,10}$/', $bbsUID)) {
+            throw new \Exception('Invalid board.');
+        }
+        return $bbsUID;
+    }
+
+    private function hasUpload(): bool
+    {
+        $image = $this->request->getFile('image');
+        return is_array($image)
+            && ($image['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK
+            && ($image['size'] ?? 0) > 0;
+    }
+
+    /** Same-site referer only, so the Refresh header cannot bounce users elsewhere. */
+    private function backUrl(string $fallback): string
+    {
+        $referer = (string)$this->request->getServerInfo('HTTP_REFERER');
+        $host = (string)$this->request->getServerInfo('HTTP_HOST');
+        $parts = parse_url($referer);
+        if ($referer !== '' && $parts !== false && ($parts['host'] ?? null) === $host) {
+            return $referer;
+        }
+        return $fallback;
     }
 }

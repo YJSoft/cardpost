@@ -16,13 +16,19 @@
         }
     },
     "require": {
-        "monolog/monolog": "^1.23",
-        "psr/log": "^1.0",
-        "php-di/php-di": "^6.0",
-        "aws/aws-sdk-php": "^3.56",
-        "doctrine/annotations": "^1.6"
+        "php": ">=8.4",
+        "monolog/monolog": "^3.8",
+        "psr/log": "^3.0",
+        "php-di/php-di": "^7.0"
     },
     "require-dev": {
-        "phpunit/phpunit": "^7.1"
+        "phpunit/phpunit": "^11.0"
+    },
+    "suggest": {
+        "aws/aws-sdk-php": "Required only when StorageInterface is bound to S3Storage"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
     }
 }

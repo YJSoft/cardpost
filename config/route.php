@@ -4,7 +4,7 @@ use Tunacan\Bundle\Controller;
 return [
     [
         'path' => '/',
-        'redirect' => '/index/tuna'
+        'redirect' => '/index/{site.default.bbs}'
     ],
     [
         'path' => '/index/:bbsUID',

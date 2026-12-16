@@ -28,7 +28,7 @@ class Content
 
     public function applyBreak()
     {
-        $this->contentString = str_replace(PHP_EOL, '<br />', $this->contentString);
+        $this->contentString = str_replace(["\r\n", "\r", "\n"], '<br />', $this->contentString);
     }
 
     public function applyMonaTagAll()
@@ -72,7 +72,9 @@ class Content
             PREG_SET_ORDER)) {
             $diceResult = [];
             for ($i = 0; $i < sizeof($matches); $i++) {
-                $diceResult[$i] = mt_rand($matches[$i][2], $matches[$i][4]);
+                $min = (int)max(min((float)$matches[$i][2], PHP_INT_MAX), -PHP_INT_MAX);
+                $max = (int)max(min((float)$matches[$i][4], PHP_INT_MAX), -PHP_INT_MAX);
+                $diceResult[$i] = ($min <= $max) ? random_int($min, $max) : random_int($max, $min);
             }
             $this->contentString = $tempText[0] . '<span class="dice">' . $matches[0][0] . ' = ' . $diceResult[0] . '</span>';
             for ($i = 1; $i < sizeof($diceResult); $i++) {

@@ -5,7 +5,7 @@ use Tunacan\Bundle\DataObject\CardDAO;
 use Tunacan\Bundle\DataObject\CardDTO;
 use Tunacan\Bundle\Util\DateTimeBuilder;
 
-class WriteCardService
+class WriteCardService implements WriteCardServiceInterface
 {
     /** @var DateTimeBuilder */
     private $dateTimeBuilder;
@@ -27,12 +27,13 @@ class WriteCardService
     {
         try {
             $this->validateData($cardDTO);
+            $cardDTO->setTitle(htmlspecialchars($cardDTO->getTitle(), ENT_QUOTES));
             $cardDTO->setPassword(hash('sha256', $cardDTO->getPassword()));
             $dateTimeNow = $this->dateTimeBuilder->getCurrentUtcDateTime();
             $cardDTO->setOpenDate($dateTimeNow);
             $cardDTO->setRefreshDate($dateTimeNow);
             return $this->cardDao->insertCard($cardDTO);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             throw $e;
         }
     }
@@ -42,6 +43,9 @@ class WriteCardService
      */
     private function validateData(CardDTO $cardDTO)
     {
+        if (trim($cardDTO->getTitle()) === '') {
+            throw new \Exception('Title is required.');
+        }
         if (mb_strlen($cardDTO->getTitle(), 'utf-8') > 50) {
             throw new \Exception('Title is too long.');
         }

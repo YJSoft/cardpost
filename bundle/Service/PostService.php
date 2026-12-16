@@ -39,7 +39,7 @@ class PostService implements PostServiceInterface
     {
         try {
             return $this->postDao->getPostByPostOrder($cardUID, $postOrder);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             throw $e;
         }
     }
@@ -53,7 +53,7 @@ class PostService implements PostServiceInterface
     {
         try {
             return $this->postDao->InsertPost($postDTO);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             throw $e;
         }
     }

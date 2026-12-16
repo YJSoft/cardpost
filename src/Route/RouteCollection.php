@@ -21,17 +21,17 @@ class RouteCollection implements RouteCollectionInterface
         );
     }
 
-    public function key()
+    public function key(): mixed
     {
         return $this->key;
     }
 
-    public function next()
+    public function next(): void
     {
         ++$this->key;
     }
 
-    public function rewind()
+    public function rewind(): void
     {
         $this->key = 0;
     }
